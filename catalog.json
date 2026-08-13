@@ -1,4 +1,15 @@
 {
   "schemaVersion": 1,
-  "plugins": []
+  "plugins": [
+    {
+      "name": "easybot-hello-adapter",
+      "publisher": "EasyIndie",
+      "owner": "EasyIndie",
+      "repo": "easybot-hello-adapter",
+      "display_name": "Hello Adapter",
+      "description": "EasyBot 官方入门示例插件：最小可跑 echo 适配器，演示 capability 声明、消息收发、事件发布与日志（教学用）。",
+      "tags": ["example", "teaching", "adapter"],
+      "verified": true
+    }
+  ]
 }
