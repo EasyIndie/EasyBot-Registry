@@ -8,7 +8,25 @@
       "repo": "easybot-hello-adapter",
       "display_name": "Hello Adapter",
       "description": "EasyBot 官方入门示例插件：最小可跑 echo 适配器，演示 capability 声明、消息收发、事件发布与日志（教学用）。",
-      "tags": ["example", "teaching", "adapter"],
+      "tags": [
+        "example",
+        "teaching",
+        "adapter"
+      ],
+      "verified": true
+    },
+    {
+      "name": "easybot-hello-rules",
+      "publisher": "EasyIndie",
+      "owner": "EasyIndie",
+      "repo": "easybot-hello-rules",
+      "display_name": "Hello Rules",
+      "description": "EasyBot 官方规则示例插件（kind: rules）：Guard / Transform / Observe 七文件覆盖六类场景",
+      "tags": [
+        "example",
+        "teaching",
+        "rules"
+      ],
       "verified": true
     }
   ]
