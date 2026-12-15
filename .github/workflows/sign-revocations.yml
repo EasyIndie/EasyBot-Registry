@@ -1,0 +1,54 @@
+name: Sign Revocations List
+
+# 签发官方插件撤销列表（revocations.json）。
+# 修改 revocations.source.json（records / sequenceNumber）后手动触发本工作流：
+# 由 EasyIndie 发布者私钥（仓库 secret `PUBLISHER_PRIVATE_KEY`）签名并提交 revocations.json。
+on:
+  workflow_dispatch:
+    inputs:
+      easybot_tag:
+        description: EasyBot release tag providing easybot-plugin-sign
+        default: v0.0.55
+      sequence_number:
+        description: Override sequenceNumber (empty = keep revocations.source.json value)
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PUBLISHER_PRIVATE_KEY: ${{ secrets.PUBLISHER_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+      - name: Install easybot-plugin-sign
+        run: cargo install --git https://github.com/EasyIndie/EasyBot --tag "${{ inputs.easybot_tag }}" --locked easybot-plugin-sign
+      - name: Sign revocations.source.json
+        run: |
+          [ -n "$PUBLISHER_PRIVATE_KEY" ] || {
+            echo "Missing repo secret PUBLISHER_PRIVATE_KEY (EasyIndie publisher base64 private key)." >&2
+            exit 1
+          }
+          extra=()
+          if [ -n "${{ inputs.sequence_number }}" ]; then
+            extra=(--sequence-number "${{ inputs.sequence_number }}")
+          fi
+          easybot-plugin-sign revocations-sign \
+            --input revocations.source.json \
+            --out revocations.json \
+            "${extra[@]}"
+      - name: Commit signed list
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add revocations.json
+          if git diff --cached --quiet; then
+            echo "revocations.json unchanged"
+          else
+            git commit -m "chore: update signed revocations.json"
+            git push
+          fi

@@ -63,3 +63,29 @@ EasyBot 的官方插件市场索引仓库。本仓库只维护**目录索引**�
 - 目录项只读发布者/源码仓库信息，版本相关字段一律放在插件仓库的
   `easybot-plugin.json`（避免本仓库成为发布瓶颈）。
 - 欢迎以 PR 提交社区插件；maintainer 审核源码 + 公钥登记后合入。
+
+## revocations.json（官方撤销列表）
+
+`revocations.json` 是由官方发布者私钥（`EasyIndie`，公钥
+`rNLowg/ZHXoUKgbHiOfD55PIDT2f0F0EdyUaZnSldtg=`）签名的插件公钥撤销列表，
+客户端通过 `plugins.revocationListUrl` 拉取并验签（`easybot plugin revocations-refresh`，
+宿主启动后每 6h 自动刷新）：
+
+```json
+{
+  "schemaVersion": 1,
+  "generatedAt": "…",
+  "expiresAt": "…",
+  "sequenceNumber": 1,
+  "records": [
+    { "publisher": "…", "keyFingerprint": "…", "revokedAt": "…", "reason": "…" }
+  ],
+  "signature": "…"
+}
+```
+
+- `sequenceNumber` 必须单调递增（客户端拒绝序号回滚 / 同序号异内容）；
+- `expiresAt` 缺省为签发后 90 天，过期后生产模式拒绝安装（本地已确认撤销永不受影响）；
+- 更新流程：编辑 `revocations.source.json`（`records` 与 `sequenceNumber`）→ 触发
+  `Sign Revocations List` 工作流（需在本仓库配置 secret `PUBLISHER_PRIVATE_KEY`）→
+  工作流签发并提交 `revocations.json`。
